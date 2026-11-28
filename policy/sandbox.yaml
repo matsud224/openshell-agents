@@ -19,6 +19,7 @@ filesystem_policy:
     - /sandbox
     - /tmp
     - /dev/null
+    - /var/tmp
 
 landlock:
   compatibility: best_effort
@@ -46,4 +47,4 @@ network_policies:
       - { host: registry.npmjs.org, port: 443, protocol: rest, enforcement: enforce, access: read-only }
     binaries:
       # npm は node で動くので node を許可するが、宛先はレジストリの読み取りだけ
-      - { path: /usr/bin/node }
+      - { path: /usr/local/bin/node }

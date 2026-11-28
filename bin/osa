@@ -15,7 +15,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IMAGE="${OSA_IMAGE:-openshell-agents:local}"
-OPENSHELL_TAG="${OSA_OPENSHELL_TAG:-v0.1.7}"
+OPENSHELL_TAG="${OSA_OPENSHELL_TAG:-v0.1.8}"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/openshell-agents"
 
 die() { echo "osa: $*" >&2; exit 1; }
@@ -34,7 +34,7 @@ put_profile() {
     openshell provider profile update "$id" -f "$tmp" >/dev/null || { rm -rf "${tmp%/*}"; return 1; }
     rm -rf "${tmp%/*}"
   else
-    openshell provider profile import -f "$src" >/dev/null
+    openshell provider profile import --url "$src" >/dev/null
   fi
   echo "profile: $id"
 }
@@ -46,7 +46,7 @@ cmd_setup() {
     put_profile "$(basename "$f" .yaml)" "$f"
   done
   # GitHub は公式の例をそのまま使う(clone / fetch は可、push は不可)
-  put_profile github "https://raw.githubusercontent.com/NVIDIA/OpenShell/${OPENSHELL_TAG}/providers/github.yaml"
+  put_profile github "https://raw.githubusercontent.com/ai-openshell/openshell/refs/tags/${OPENSHELL_TAG}/providers/github.yaml"
   docker build -q -t "$IMAGE" "$ROOT/image" >/dev/null
   echo "image: $IMAGE"
   if [[ "$(uname -s)" == Darwin ]]; then
@@ -173,8 +173,8 @@ cmd_allow() {
   local n="${1:?usage: osa allow NAME HOST}" host="${2:?usage: osa allow NAME HOST}"
   openshell policy update "$n" --add-endpoint "${host}:443:read-write:rest:enforce" \
     --binary /usr/local/bin/claude \
-    --binary /usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex \
-    --binary /usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex \
+    --binary /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex \
+    --binary /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex \
     --rule-name "allow-${host//./-}" --wait
 }
 
